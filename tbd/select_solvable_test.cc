@@ -27,6 +27,8 @@
 
 #include "tbd/select_solvable.h"
 
+#include <random>
+
 #include "absl/strings/str_join.h"
 #include "absl/strings/str_split.h"
 #include "absl/strings/string_view.h"
@@ -57,6 +59,7 @@ TEST_P(SelectSolvable, FindCase) {
 
   std::vector<absl::string_view> rows =
       absl::StrSplit(data, '\n', absl::SkipEmpty());
+  ASSERT_GE(rows.size(), 1);
   std::set<int> row_length;
   for (absl::string_view& row : rows) {
     StripEnds(&row);
@@ -68,13 +71,12 @@ TEST_P(SelectSolvable, FindCase) {
 
   // Generate a shuffle (to enshure that presentation order doesn't matter).
   std::vector<int> r_shuf(rows.size()), c_shuf(rows[0].size());
-  std::set<int> used;
-  for (auto &n : r_shuf) {
-    while (!used.insert(n = std::rand() & 0x1f).second) {}
-  }
-  for (auto &n : c_shuf) {
-    while (!used.insert(n = std::rand() & 0x1f).second) {}
-  }
+  for (size_t n = 0; n < r_shuf.size(); n++) r_shuf[n] = n;
+  for (size_t n = 0; n < c_shuf.size(); n++) c_shuf[n] = n;
+
+  std::mt19937 gen(std::rand());
+  std::shuffle(r_shuf.begin(), r_shuf.end(), gen);
+  std::shuffle(c_shuf.begin(), c_shuf.end(), gen);
 
   // Populate the from-to mapping using the shuffle
   std::map<int, std::set<int>> from_to;
