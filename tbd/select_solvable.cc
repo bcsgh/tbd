@@ -41,6 +41,7 @@ namespace tbd {
 bool FindSolution(std::map<int, std::set<int>>& from_to,  //
                   std::set<int>* from, std::set<int>* to) {
   // Validate inputs
+  int num_vars = -1;
   {
     std::set<int> e, v;
     for (const auto &i : from_to) {
@@ -53,6 +54,7 @@ bool FindSolution(std::map<int, std::set<int>>& from_to,  //
     CHECK(*v.begin() == 0) << *v.begin();
     CHECK(*e.rbegin() == (int)e.size() - 1) << *e.rbegin() << "!=" << e.size();
     CHECK(*v.rbegin() == (int)v.size() - 1) << *e.rbegin() << "!=" << v.size();
+    num_vars = v.size();
   }
   auto working = from_to;
 
@@ -73,7 +75,7 @@ bool FindSolution(std::map<int, std::set<int>>& from_to,  //
 
   // Set up identity mapping
   std::vector<int> equ_mapping;
-  equ_mapping.resize(from_to.size());
+  equ_mapping.resize(num_vars);
   for (size_t i = 0; i < equ_mapping.size(); i++) equ_mapping[i] = i;
 
   // As long as we find things to do, keep looping.
