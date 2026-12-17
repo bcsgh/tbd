@@ -1,6 +1,7 @@
 module(
     name = "com_github_bcsgh_tbd",
     version = "0.0.1",
+    bazel_compatibility = [">=7.2.1", "<9.0.0"],
 )
 
 bazel_dep(
