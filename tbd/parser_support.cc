@@ -28,17 +28,30 @@
 #include "tbd/parser_support.h"
 
 #include <string>
+#include <sstream>
 
-namespace tbd {
-void error(const std::string* filename, int bl, int bc, int el, int ec,
-           std::string const& msg) {
-  const char* fn = filename ? filename->c_str() : "??";
-  if (bl == el) {
-    fprintf(stderr, "error %s:%d:[%d,%d]: %s\n",  //
-            fn, bl, bc, ec, msg.c_str());
-  } else {
-    fprintf(stderr, "error %s:%d:%d to %d:%d: %s\n",  //
-            fn, bl, bc, el, ec, msg.c_str());
-  }
+#include "absl/strings/str_format.h"
+
+namespace tbd_parser {
+
+void Error(const std::string* filename, std::uint32_t bl, std::uint32_t bc,
+           std::uint32_t el, std::uint32_t ec, const std::string& msg,
+           const ScannerExtra* e) {
+  location_type l{
+    location_type::position{filename, bl, bc},
+    location_type::position{filename, el, ec},
+  };
+  Error(l, msg, e);
 }
-}  // namespace tbd
+
+void Error(location_type const& loc, std::string const& msg, const ScannerExtra* e) {
+  auto outp = e->outp ? e->outp : [](const std::string &s) {
+    absl::FPrintF(stderr, "%s", s);
+  };
+
+  std::stringstream ss;
+  ss << "error " << loc << ": " << msg << "\n";
+  outp(ss.str());
+}
+
+}  // namespace tbd_parser

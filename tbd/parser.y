@@ -26,19 +26,21 @@
 // POSSIBILITY OF SUCH DAMAGE.
 
 %skeleton "lalr1.cc"
+
 %debug
-%locations
+%define api.location.type {::tbd_parser::location_type}
 %define parse.error verbose
 
 %{
+
 #include "absl/memory/memory.h"
-#include "parser/parser_support.h"
+#include "tbd/parser_support.h"
 #include "tbd/ast.h"
 #include "tbd/gen.lexer.h"
 
 namespace tbd_parser {
-void parser::error(tbd_parser::location const& loc, std::string const& msg) {
-  parser_support::Error(loc, msg, extra);
+void parser::error(YYLTYPE const& loc, std::string const& msg) {
+  Error(loc, msg, extra);
 }
 
 using absl::WrapUnique;
@@ -61,8 +63,7 @@ using tbd::UnitExp;
 } // namespace tbd_parser
 
 namespace {
-int tbd_parserlex(tbd_parser::parser::semantic_type* o,
-                  tbd_parser::parser::location_type* l, tbdscan_t s) {
+int tbd_parserlex(YYSTYPE* o, YYLTYPE* l, tbdscan_t s) {
   return tbdlex(o, l, s);
 }
 }  // namespace
@@ -71,7 +72,7 @@ int tbd_parserlex(tbd_parser::parser::semantic_type* o,
 %define api.prefix {tbd_parser}
 %param {tbdscan_t scanner}
 %parse-param { tbd::Document *result }
-%parse-param { parser_support::ScannerExtra* extra }
+%parse-param { ScannerExtra* extra }
 
 %token DEF;
 %token NUM ID INT;
@@ -120,7 +121,7 @@ input : input Def     { ($$ = $1)->AddDefinition(WrapUnique($2)); }
       | input Spec    { ($$ = $1)->AddSpecification(WrapUnique($2)); }
       | input DefUnit { ($$ = $1)->AddUnitDefinition(WrapUnique($2)); }
       | input Equ     { ($$ = $1)->AddEquality(WrapUnique($2)); }
-      |               { $$ = result; }
+      |        %empty { $$ = result; }
       ;
 
 Int : INT { $$ = $1; }

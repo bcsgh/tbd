@@ -32,6 +32,6 @@
 
 #include "tbd/ast.h"
 #include "tbd/gen.lexer.h"
-#include "tbd/parser.tab.h"
+#include "tbd/bison_parser.h"
 
 #endif  // TBD_GEN_PARSER_H_

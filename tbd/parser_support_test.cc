@@ -32,12 +32,36 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-namespace tbd {
+namespace tbd_parser {
+namespace {
+using testing::ElementsAreArray;
 
 TEST(ParserSupport, Reference) {
   std::string s = "hello";
-  error(&s, 1, 2, 3, 4, "world");
-  error(nullptr, 1, 2, 1, 4, "world");
+  ScannerExtra extra;
+
+  std::vector<std::string> outp;
+  extra.outp = [&outp](const std::string &s) { outp.emplace_back(s); };
+
+  extra.filename = &s;
+  location_type x;
+  x.begin.filename = &s;
+  x.begin.line = 1;
+  x.begin.column = 2;
+  x.end.line = 3;
+  x.end.column = 4;
+
+  Error(x, "woops", &extra);
+
+  x.begin.filename = nullptr;
+
+  Error(x, "ouch", &extra);
+
+  EXPECT_THAT(outp, ElementsAreArray({
+      "error hello:1.2-3.3: woops\n",
+      "error 1.2-3.3: ouch\n",
+  }));
 }
 
-}  // namespace tbd
+}  // namespace
+}  // namespace tbd_parser

@@ -30,22 +30,21 @@
 
 // Proxy header for the lexer.
 
+#include "tbd/parser_support.h"
+
 typedef void* tbdscan_t;
 
-#include "tbd/parser.tab.h"
+#include "tbd/bison_parser.h"
 
 typedef tbd_parser::parser::semantic_type YYSTYPE;
-typedef tbd_parser::parser::location_type YYLTYPE;
+typedef tbd_parser::location_type YYLTYPE;
 
-int tbdlex(tbd_parser::parser::semantic_type*,
-           tbd_parser::parser::location_type*, tbdscan_t yyscanner);
+int tbdlex(YYSTYPE*, YYLTYPE*, tbdscan_t yyscanner);
 
 // So that we can make yylex be a wrapper.
 #define YY_DECL                                                     \
-  int tbdlex_inner(tbd_parser::parser::semantic_type* yylval_param, \
-                   tbd_parser::parser::location_type* yylloc_param, \
-                   yyscan_t yyscanner)
+  int tbdlex_inner(YYSTYPE* yylval_param, YYLTYPE* yylloc_param, yyscan_t yyscanner)
 
-#include "tbd/lexer.yy.h"
+#include "tbd/flex_lexer.h"
 
 #endif  // TBD_GEN_LEXER_H_

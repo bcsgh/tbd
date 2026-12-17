@@ -26,10 +26,11 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 load("@com_github_bcsgh_cc_embed_data//cc_embed_data:cc_embed_data.bzl", "cc_embed_data")
-load("@com_github_bcsgh_parser_rules//parser:parser.bzl", "genlex", "genyacc")
+load("@rules_bison//bison:bison.bzl", "bison")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@rules_flex//flex:flex.bzl", "flex")
 
 exports_files(["rule.bzl"])
 
@@ -158,29 +159,51 @@ cc_test(
 )
 
 cc_library(
+    name = "parser_support",
+    srcs = ["parser_support.cc"],
+    hdrs = ["parser_support.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@abseil-cpp//absl/strings:str_format",
+    ],
+)
+
+cc_test(
+    name = "parser_support_test",
+    timeout = "short",
+    srcs = ["parser_support_test.cc"],
+    deps = [
+        ":parser_support",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_library(
     name = "parser_lib",
     srcs = [
         "parser.cc",
-        ":lexer",
-        ":parser",
+        ":flex_lexer",
+        ":bison_parser",
     ],
     hdrs = [
         "gen.lexer.h",
         "gen.parser.h",
         "parser.h",
-        ":lexer",
-        ":parser",
+        ":flex_lexer",
+        ":bison_parser",
     ],
     copts = [
+        # flex_lexer needs to run the C verion but compile it as C++
+        "-x", "c++",
         # because bison
         "-fexceptions",
         "-Wno-sign-compare",
     ],
     deps = [
         ":ast",
+        ":parser_support",
         "@abseil-cpp//absl/flags:flag",
         "@abseil-cpp//absl/strings",
-        "@com_github_bcsgh_parser_rules//parser:parser_support",
     ],
 )
 
@@ -223,19 +246,17 @@ cc_binary(
     ],
 )
 
-genyacc(
-    name = "parser",
+######## flex/bison
+
+bison(
+    name = "bison_parser",
     src = "parser.y",
-    cc = "parser.tab.cc",
-    h = "parser.tab.h",
-    loc = "location.hh",
+    language = "c++",
 )
 
-genlex(
-    name = "lexer",
+flex(
+    name = "flex_lexer",
     src = "lexer.l",
-    cc = "lexer.yy.cc",
-    h = "lexer.yy.h",
 )
 
 cc_library(

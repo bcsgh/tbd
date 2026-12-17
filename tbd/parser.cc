@@ -33,16 +33,15 @@
 #include "absl/flags/flag.h"
 #include "absl/strings/str_format.h"
 #include "absl/strings/string_view.h"
-#include "parser/parser_support.h"
 #include "tbd/gen.lexer.h"
+#include "tbd/parser_support.h"
 
 #if defined(YYDEBUG) && YYDEBUG
 ABSL_FLAG(bool, parser_debug, false, "Enable debuging of the parser");
 #endif
 
 YY_DECL;  // Forward declare
-int tbdlex(tbd_parser::parser::semantic_type* stype,
-           tbd_parser::parser::location_type* loc, tbdscan_t scanner) {
+int tbdlex(YYSTYPE* stype, YYLTYPE* loc, tbdscan_t scanner) {
   return tbdlex_inner(stype, loc, scanner);
 }
 
@@ -50,7 +49,7 @@ namespace tbd {
 
 int Parse(std::string filename, absl::string_view file,
           std::function<void(const std::string&)> outp, Document* doc) {
-  parser_support::ScannerExtra extra;
+  tbd_parser::ScannerExtra extra;
   extra.filename = &filename;
   extra.outp = outp;
 
