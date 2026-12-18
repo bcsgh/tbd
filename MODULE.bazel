@@ -11,6 +11,7 @@ bazel_dep(
 bazel_dep(
     name = "com_github_bcsgh_build_test",
     version = "0.0.1",
+    dev_dependency = True,
 )
 bazel_dep(
     name = "com_github_bcsgh_cc_embed_data",

@@ -30,13 +30,13 @@
 
 #include <functional>
 #include <string>
+#include <string_view>
 
-#include "absl/strings/string_view.h"
 #include "tbd/ast.h"
 
 namespace tbd {
 
-int Parse(std::string filename, absl::string_view file,
+int Parse(std::string filename, std::string_view file,
           std::function<void(const std::string&)> oupt, Document* doc);
 
 }  // namespace tbd

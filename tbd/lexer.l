@@ -32,10 +32,10 @@
 // lexer.yy.cc can't allow include lexer.yy.h so pretend it's already happened
 #define tbdHEADER_H
 
-#include "tbd/parser_support.h"
 #include "tbd/ast.h"
 #include "tbd/gen.lexer.h"
 #include "tbd/gen.parser.h"
+#include "tbd/parser_support.h"
 
 typedef tbd_parser::parser::token T;
 
